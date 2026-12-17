@@ -36,32 +36,33 @@ h1{font-size:30px;line-height:1.05;margin:0;font-weight:700}
 .slot span{display:block;font-size:13px;color:#444}.slot.ok .r{color:#0f7a4f;font-weight:700}
 .slot.empty{border-left-color:#bbb;color:#888;display:flex;align-items:center}
 .small{font-size:14px;margin-top:8px;min-height:20px}
-.chart{position:relative;background:var(--con);height:300px}
-@media(min-height:820px){.chart{height:360px}}
+.chart{position:relative;background:var(--con);height:230px}
+@media(min-width:700px){.chart{height:340px}}
 canvas{display:block;width:100%;height:100%}
-.price{position:absolute;left:10px;top:8px;font-size:26px;font-weight:700;line-height:1}
-.price small{display:block;font-size:13px;font-weight:500;color:var(--mute);margin-top:4px}
+.price{position:absolute;left:8px;top:6px;font-size:22px;font-weight:700;line-height:1}
+.price small{display:block;font-size:12px;font-weight:500;color:var(--mute);margin-top:3px}
+.bgmo{position:absolute;right:6px;top:6px;text-align:right}
+.bgmo button{min-height:32px;padding:0 10px;font-size:13px;border-width:1px}
+.bgmo button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.bgmo span{display:block;font-size:11px;color:var(--mute);margin-top:2px}
 .bar{height:4px;background:var(--con)}.bar i{display:block;height:4px;width:0;background:var(--ink)}
-.bgmrow{display:flex;justify-content:flex-end;align-items:center;margin-top:8px;font-size:13px;color:var(--mute)}
-.bgmrow button{min-height:40px;padding:0 14px;font-size:14px;margin-left:10px}
-.bgmrow button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
-@media(min-width:760px){.board{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.pc{border:2px solid var(--con);border-top:6px solid var(--c);padding:8px 10px;min-height:118px}
-.pc.me{border-color:var(--ink);border-top-color:var(--c)}
-.pc .nm{display:flex;justify-content:space-between;font-size:14px;font-weight:500}
-.pc .nm span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pc .rk{font-size:13px;color:var(--mute);margin-left:6px;white-space:nowrap}
-.pc .v{font-size:21px;font-weight:700}.pc .s{font-size:12px;color:var(--mute);margin-top:2px}
-.pc.empty{border-style:dashed;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:14px}
-.me-box{margin-top:14px;border:2px solid var(--ink);padding:12px}.me-box h2{font-size:17px;margin:0 0 6px}
-.ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.me-box{margin-top:8px}
+.ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.ctl button{min-height:54px}
 .ctl .buy{background:var(--ink);color:var(--bg);font-weight:700;font-size:18px}
 .ctl .sell{font-weight:700;font-size:18px}
 .ctl .close{grid-column:1/-1;background:var(--y);color:#111;border-color:#111;font-weight:700;font-size:18px}
-.sel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
-.sel label{font-size:13px;color:var(--mute);display:block}.sel select{width:100%}
-.mypos{font-size:14px;padding:8px 10px;background:var(--con);display:flex;justify-content:space-between;flex-wrap:wrap}.mypos b{font-size:18px}
+.sel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.sel label{font-size:12px;color:var(--mute);display:block}.sel select{width:100%;min-height:42px}
+.mypos{font-size:13px;padding:6px 10px;background:var(--con);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}.mypos b{font-size:17px}
+.goal{font-size:12px;margin-top:10px;color:var(--mute)}
+.plist{margin-top:4px;border-top:1px solid var(--con)}
+.prow{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;align-items:center;column-gap:8px;padding:5px 6px 5px 8px;border-bottom:1px solid var(--con);border-left:5px solid var(--c);font-size:14px;line-height:1.3}
+.prow.me{background:var(--con)}
+.prow .rk{font-size:12px;color:var(--mute)}
+.prow .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.prow .nm small{display:block;font-weight:400;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis}
+.prow .v{font-weight:700;font-size:16px;text-align:right}
 .msg{font-size:13px;color:var(--mute);margin-top:6px;min-height:18px}
 .res{margin-top:14px;background:var(--y);color:#111;padding:14px}
 .res h2{margin:0 0 6px;font-size:22px}.res .row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(0,0,0,.15)}.res .neg{color:#b0150b}
@@ -97,12 +98,10 @@ canvas{display:block;width:100%;height:100%}
 </section>
 
 <section id="game" hidden>
-  <div class="chart"><canvas id="cv" aria-label="1時間足のローソク足チャート"></canvas><div class="price num"><span id="px">—</span><small id="chg"></small></div></div>
+  <div class="chart"><canvas id="cv" aria-label="1時間足のローソク足チャート"></canvas><div class="price num"><span id="px">—</span><small id="chg"></small></div>
+    <div class="bgmo"><button id="bBgm" aria-pressed="false">♪ BGM</button><span id="bgmLbl"></span></div></div>
   <div class="bar"><i id="prog"></i></div>
-  <div class="bgmrow"><span id="bgmLbl"></span><button id="bBgm" aria-pressed="false">BGMを流す</button></div>
-  <div class="board" id="board"></div>
   <div class="me-box" id="mebox">
-    <h2 id="meTitle">あなたの操作</h2>
     <div id="watchMsg" class="msg" hidden>このゲームは観戦中です。次のゲームから参加できます。</div>
     <div id="playArea">
       <div class="mypos num" id="mypos"></div>
@@ -114,12 +113,14 @@ canvas{display:block;width:100%;height:100%}
     </div>
     <div class="msg" id="msg"></div>
   </div>
+  <div class="goal" id="goal">資産1,000万円に先に届いた人の勝ち</div>
+  <div class="plist" id="board"></div>
   <div class="res" id="res" hidden></div>
   <div class="hostc" id="hostc" hidden><button id="bEnd">ゲームを終了する</button><button id="bAgain" hidden>同じメンバーでもう一度（参加受付へ）</button></div>
   <p class="note" id="guestNote" hidden>ゲームの終了や次のゲームは、部屋を作った人（ホスト）が操作します。</p>
 </section>
 
-<p class="note">各自100万円スタート、証拠金維持率50%割れでロスカット、資金が尽きたら退場。BGMは勝っているときは明るい曲、負けているときは暗い曲に切り替わります（iPhoneはマナーモードだと鳴りません）。部屋を作った人がページを閉じると部屋はなくなります。データは実際の1時間足（2008〜2022年から10期間・時刻はGMT）で、1ゲーム300本。いつの相場かは終了時に表示されます。</p>
+<p class="note">各自100万円スタート。資産1,000万円に最初に届いた人がその場で勝ち（誰も届かなければ300本終了時の資産で順位）。証拠金維持率50%割れでロスカット。資産が1万円を切ると0円（破産）扱いになり、5本待てば30万円で復活。BGMは勝っているときは明るい曲、負けているときは暗い曲に切り替わります（iPhoneはマナーモードだと鳴りません）。部屋を作った人がページを閉じると部屋はなくなります。データは実際の1時間足（2008〜2022年から10期間・時刻はGMT）で、1ゲーム300本。いつの相場かは終了時に表示されます。</p>
 <p class="note">データ出典：<a href="https://github.com/TheSnowGuru/Financial-Time-Series-Data-Features" style="color:inherit">Financial Time Series Data Features（GitHub）</a>／接続：<a href="https://peerjs.com/" style="color:inherit">PeerJS</a></p>
 </main>
 
@@ -130,7 +131,7 @@ const $=i=>document.getElementById(i);
 const AL="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 const NM={USDJPY:"米ドル/円",EURJPY:"ユーロ/円",GBPJPY:"ポンド/円"},SP={USDJPY:.004,EURJPY:.008,GBPJPY:.015};
 const COL=["#1D9E75","#D85A30","#7F77DD","#D4A017"];
-const HIS=60,PLAY=300,ST=1e6,VIEW=60,MAXP=4,PRE="fxtaisen-v1-";
+const HIS=60,PLAY=300,ST=1e6,VIEW=60,MAXP=4,PRE="fxtaisen-v1-",GOAL=1e7,REVIVE=3e5,WAIT=5,BUST=1e4;
 let WS=[],S=null,isHost=false,room=null,peer=null,conns={},hostConn=null,myKey="",barSeenAt=0,lastBarSeen=-1,lastDrawKey="",hostTimer=null,retryN=0;
 
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
@@ -156,17 +157,18 @@ function hideWarn(){$("warn").hidden=true}
 
 // ---------- host side ----------
 function newState(iv,keep){let w;do{w=Math.floor(Math.random()*WS.length)}while(S&&w===S.w&&WS.length>1);
-  const players=(keep||[]).map(p=>({k:p.k,nick:p.nick,bal:ST,pos:null,n:0,win:0,lc:0,out:false,ready:false}));
-  return{phase:"lobby",w,iv,bar:0,barT:0,players}}
+  const players=(keep||[]).map(p=>({k:p.k,nick:p.nick,bal:ST,pos:null,n:0,win:0,lc:0,out:false,ready:false,rv:0,reviveAt:null}));
+  return{phase:"lobby",w,iv,bar:0,barT:0,players,winner:null}}
 function hostSave(){ls.set("fx-host-"+room,JSON.stringify(S))}
 function broadcast(){hostSave();const m={t:"state",s:S};for(const id in conns){try{conns[id].send(m)}catch(e){}}apply(S)}
 function settle(p,why){const out=price()-p.pos.dir*SP[W().pair]/2,pl=(out-p.pos.px)*p.pos.dir*p.pos.u,bal=p.bal+pl;
-  p.pos=null;p.bal=Math.max(0,bal);p.n++;if(pl>0)p.win++;if(why==="lc")p.lc++;if(p.bal<=1000)p.out=true}
+  p.pos=null;p.bal=Math.max(0,bal);p.n++;if(pl>0)p.win++;if(why==="lc")p.lc++;if(p.bal<BUST){p.bal=0;p.out=true;p.reviveAt=S.bar+WAIT}}
+function checkWin(){if(S.phase!=="playing")return false;const w=S.players.filter(p=>!p.late).map(p=>({p,v:eq(p)})).filter(o=>o.v>=GOAL).sort((a,b)=>b.v-a.v)[0];if(!w)return false;S.winner=w.p.k;endGame();return true}
 function hostAct(d,conn){const ps=S.players;let p=ps.find(x=>x.k===d.k);const nick=(String(d.nick||"").trim()||"プレイヤー").slice(0,12);
   switch(d.t){
   case"join":if(p){p.nick=nick;break}if(ps.length>=MAXP){conn&&conn.send({t:"err",m:"full"});return}
     if(S.phase!=="lobby"){conn&&conn.send({t:"err",m:"watch"})}
-    ps.push({k:d.k,nick,bal:ST,pos:null,n:0,win:0,lc:0,out:false,ready:false,late:S.phase!=="lobby"});break;
+    ps.push({k:d.k,nick,bal:ST,pos:null,n:0,win:0,lc:0,out:false,ready:false,rv:0,reviveAt:null,late:S.phase!=="lobby"});break;
   case"nick":if(p)p.nick=nick;break;
   case"ready":if(p&&S.phase==="lobby")p.ready=!!d.v;break;
   case"leave":if(p&&(S.phase==="lobby"||p.k!==myKey))S.players=ps.filter(x=>x!==p);break;
@@ -175,11 +177,12 @@ function hostAct(d,conn){const ps=S.players;let p=ps.find(x=>x.k===d.k);const ni
     p.pos={dir:d.dir>0?1:-1,u,px,lv,at:S.bar};break}
   case"close":if(!p||!p.pos||S.phase!=="playing")return;settle(p);break;
   default:return}
-  checkStart();broadcast()}
+  checkStart();if(checkWin())return;broadcast()}
 function checkStart(){if(S.phase!=="lobby")return;const ps=S.players;if(ps.length&&ps.every(p=>p.ready)){S.phase="playing";S.bar=0;S.barT=Date.now()+3000;ps.forEach(p=>{p.late=false})}}
 function hostTick(){if(!S||S.phase!=="playing")return;if(Date.now()-S.barT<S.iv)return;
   S.bar++;S.barT=Date.now();
-  S.players.forEach(p=>{if(p.pos&&eq(p)<mg(p)*.5)settle(p,"lc")});
+  S.players.forEach(p=>{if(p.pos&&eq(p)<mg(p)*.5)settle(p,"lc");if(p.out&&p.reviveAt!=null&&S.bar>=p.reviveAt){p.out=false;p.bal=REVIVE;p.reviveAt=null;p.rv=(p.rv||0)+1}});
+  if(checkWin())return;
   if(S.bar>=PLAY-1)endGame(true);else broadcast()}
 function endGame(auto){if(S.phase!=="playing")return;S.players.forEach(p=>{if(p.pos)settle(p)});S.phase="ended";broadcast()}
 function startHost(restore){isHost=true;
@@ -219,7 +222,7 @@ function render(){
 function lobbyUI(){const ps=S.players,p=mine(),n=ps.length,ok=ps.filter(x=>x.ready).length;
   $("pair").textContent="通貨ペアは開始まで秘密";$("clock").textContent="参加受付中";$("lbTitle").textContent="参加受付中（"+n+"/"+MAXP+"人）";
   $("shareBox").hidden=false;$("roomLink").value=location.origin+location.pathname+"?room="+room;$("bShare").hidden=!navigator.share;
-  $("lbSub").textContent="名前を入れて「準備OK」を押してください。全員が準備OKになると自動でスタートします。1本"+(S.iv/1000)+"秒・300本。";
+  $("lbSub").textContent="名前を入れて「準備OK」を押してください。全員が準備OKになると自動でスタートします。1本"+(S.iv/1000)+"秒・300本。資産1,000万円に最初に届いた人がその場で勝ち。資産が1万円を切ると0円（破産）になり、5本待てば30万円で復活します。";
   const sl=$("slots");sl.textContent="";
   for(let i=0;i<MAXP;i++){const d=document.createElement("div");if(i>=n){d.className="slot empty";d.textContent="空き";sl.appendChild(d);continue}
     const x=ps[i];d.className="slot"+(x.ready?" ok":"");d.style.setProperty("--c",COL[i]);const b=document.createElement("b");b.textContent=nameOf(x)+(i===0?" ★ホスト":"");
@@ -237,27 +240,24 @@ function gameUI(){const w=W(),b=bar(),p=mine(),ended=S.phase==="ended";
   cards();meUI(p,ended);if(ended)result();else $("res").hidden=true}
 function cards(){const ps=S.players,vals=ps.map(x=>({x,v:eq(x)})).sort((a,c)=>c.v-a.v),rk=new Map();vals.forEach((o,j)=>rk.set(o.x,j+1));
   const bd=$("board");bd.textContent="";
-  for(let i=0;i<MAXP;i++){const el=document.createElement("div");if(i>=ps.length){el.className="pc empty";el.textContent="空き";bd.appendChild(el);continue}
-    const x=ps[i],e=eq(x);el.className="pc"+(x.k===myKey?" me":"");el.style.setProperty("--c",COL[i]);
-    const nm=document.createElement("div");nm.className="nm";const a=document.createElement("span");a.textContent=nameOf(x);const r=document.createElement("span");r.className="rk";r.textContent=x.late?"観戦":rk.get(x)+"位";nm.append(a,r);
-    const lb=document.createElement("div");lb.className="s";lb.textContent="資産額";
-    const v=document.createElement("div");v.className="v num"+(e<ST?" neg":"");v.textContent=ya(e);
-    const s=document.createElement("div");s.className="s num";
-    if(x.late)s.textContent="次のゲームから参加";else if(x.out)s.textContent="資金切れで退場";else if(x.pos){const u=upl(x);s.textContent=(x.pos.dir>0?"買い ":"売り ")+man(x.pos.u)+"・"+x.pos.lv+"倍 ";const q=document.createElement("span");q.className=u<0?"neg":"pos";q.textContent=yen(u);s.appendChild(q)}
-    else s.textContent="ノーポジ・確定 "+yen(x.bal-ST);
-    el.append(nm,lb,v,s);bd.appendChild(el)}}
-function meUI(p,ended){$("meTitle").textContent=p?(p.nick||"あなた")+"の操作":"観戦中";
+  ps.forEach((x,i)=>{const e=eq(x),el=document.createElement("div");el.className="prow num"+(x.k===myKey?" me":"");el.style.setProperty("--c",COL[i]);
+    const r=document.createElement("span");r.className="rk";r.textContent=x.late?"観戦":rk.get(x)+"位";
+    const nm=document.createElement("span");nm.className="nm";nm.textContent=nameOf(x);const sm=document.createElement("small");
+    if(x.late)sm.textContent="次のゲームから参加";else if(x.out)sm.textContent="0円・復活まで あと"+Math.max(1,x.reviveAt-S.bar)+"本";else if(x.pos){const u=upl(x);sm.textContent=(x.pos.dir>0?"買い ":"売り ")+man(x.pos.u)+"・"+x.pos.lv+"倍 ";const q=document.createElement("span");q.className=u<0?"neg":"pos";q.textContent=yen(u);sm.appendChild(q)}else sm.textContent="ノーポジ";
+    nm.appendChild(sm);const v=document.createElement("span");v.className="v"+(e<ST?" neg":"");v.textContent=ya(e);
+    el.append(r,nm,v);bd.appendChild(el)})}
+function meUI(p,ended){
   $("watchMsg").hidden=!(p&&p.late)&&!!p;$("playArea").hidden=!p||!!p.late;
   if(!p||p.late)return;
   const pre=Date.now()<S.barT&&S.bar===0,live=!ended&&!p.out&&!pre;
   $("bBuy").hidden=$("bSell").hidden=!!p.pos;$("bClose").hidden=!p.pos;for(const k of["bBuy","bSell","bClose"])$(k).disabled=!live;
   $("lev").disabled=$("lot").disabled=!!p.pos;
   const mp=$("mypos");mp.textContent="";const a=document.createElement("span"),c=document.createElement("b");
-  if(p.out)a.textContent="資金切れで退場しました";
+  if(p.out){a.textContent="0円になりました。あと"+Math.max(1,p.reviveAt-S.bar)+"本待つと30万円で復活します";c.textContent="0円"}
   else if(p.pos){const u=upl(p),m=Math.round(eq(p)/mg(p)*100);a.textContent=(p.pos.dir>0?"買い ":"売り ")+man(p.pos.u)+"通貨 @"+p.pos.px.toFixed(3)+"・"+p.pos.lv+"倍・維持率"+m+"%";c.textContent=yen(u);c.className=u<0?"neg":"pos"}
   else{a.textContent=pre?"まもなくスタート":"ポジションなし";c.textContent=ya(p.bal)}
   mp.append(a,c)}
-function result(){const r=$("res"),w=W();r.hidden=false;r.textContent="";const h=document.createElement("h2");h.textContent="最終結果";r.appendChild(h);
+function result(){const r=$("res"),w=W();r.hidden=false;r.textContent="";const h=document.createElement("h2");const wp=S.winner&&S.players.find(x=>x.k===S.winner);h.textContent=wp?nameOf(wp)+"の勝ち！（1,000万円到達）":"最終結果";r.appendChild(h);if(wp){const s2=document.createElement("p");s2.style.margin="0 0 6px";s2.textContent="最終順位";r.appendChild(s2)}
   S.players.filter(x=>!x.late).map(x=>({x,v:eq(x)})).sort((a,c)=>c.v-a.v).forEach((o,j)=>{const row=document.createElement("div");row.className="row num";const a=document.createElement("span");a.textContent=(j+1)+"位 "+nameOf(o.x);const c=document.createElement("b");c.textContent=ya(o.v)+"（"+yen(o.v-ST)+"）";if(o.v<ST)c.className="neg";row.append(a,c);r.appendChild(row)});
   const p=document.createElement("p");p.style.margin="8px 0 0";p.textContent="この期間は "+w.from.replace(/-/g,"/")+" 〜 "+w.to.replace(/-/g,"/")+"（GMT）の"+NM[w.pair]+"でした。";r.appendChild(p)}
 
@@ -306,7 +306,7 @@ function scheduler(){const ahead=AC.currentTime+.35;for(const k of["win","lose"]
 function setMood(m,fast){if(!AC||m===mood)return;mood=m;const t=AC.currentTime,f=fast?.05:1.5;
   for(const [g,on] of[[gW,m==="win"],[gL,m==="lose"]]){g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(on?1:0,t+f)}
   if(m==="win"){TR.win.t=Math.max(TR.win.t,t);}
-  $("bgmLbl").textContent=m==="win"?"♪ 勝ってる曲":"♪ 負けてる曲"}
+  $("bgmLbl").textContent=m==="win"?"勝ってる曲":"負けてる曲"}
 function moodCheck(){if(!bgmOn)return;const p=mine();let m="win";if(p){const b=bar();m=eq(p,b)>=ST?"win":"lose"}setMood(m)}
 function sadSting(){if(!AC||!bgmOn)return;const t=AC.currentTime+.05;[[62,.45],[61,.45],[60,.45],[59,1.6]].reduce((tt,[n,d])=>{tone(tt,n,d,"sawtooth",.18,master,{lp:1100,q:4,vib:d>1?6:0,vibAmt:30,a:.03,slide:d>1?-1:0});return tt+d*.95},t)}
 function toggleBgm(){
@@ -317,7 +317,7 @@ function toggleBgm(){
   bgmOn=!bgmOn;const t=AC.currentTime;
   if(bgmOn){AC.resume&&AC.resume();master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t);master.gain.linearRampToValueAtTime(.55,t+.4);mood=null;moodCheck()}
   else{master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t);master.gain.linearRampToValueAtTime(0,t+.3);$("bgmLbl").textContent=""}
-  $("bBgm").setAttribute("aria-pressed",bgmOn);$("bBgm").textContent=bgmOn?"BGMを止める":"BGMを流す"}
+  $("bBgm").setAttribute("aria-pressed",bgmOn);$("bBgm").textContent=bgmOn?"♪ BGM 停止":"♪ BGM"}
 
 
 // ---------- wiring ----------
