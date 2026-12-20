@@ -87,7 +87,7 @@ canvas{display:block;width:100%;height:100%}
 <section class="yb" id="lobby" hidden>
   <h2 id="lbTitle">参加受付中</h2>
   <div id="shareBox" hidden>
-    <p style="margin-bottom:0">このリンクを友達に送ってください。開くだけで参加できます。</p>
+    <p style="margin-bottom:0">このリンクを友達に送ってください。開くだけで参加できます。<b>送ったら必ずこのページに戻り、全員そろうまで画面を開いたままにしてください。</b>ホストの画面が消えたり別のアプリに切り替わったりすると、部屋に入れなくなります。</p>
     <div class="link"><input id="roomLink" readonly aria-label="招待リンク"><button id="bCopy">コピー</button><button id="bShare" hidden>送る</button></div>
   </div>
   <p id="lbSub">名前を入れて「準備OK」を押してください。全員が準備OKになると自動でスタートします。</p>
@@ -185,7 +185,7 @@ function hostTick(){if(!S||S.phase!=="playing")return;if(Date.now()-S.barT<S.iv)
   if(checkWin())return;
   if(S.bar>=PLAY-1)endGame(true);else broadcast()}
 function endGame(auto){if(S.phase!=="playing")return;S.players.forEach(p=>{if(p.pos)settle(p)});S.phase="ended";broadcast()}
-function startHost(restore){isHost=true;
+function startHost(restore){isHost=true;try{if(peer&&!peer.destroyed)peer.destroy()}catch(x){}
   if(restore){try{S=JSON.parse(restore)}catch(e){S=null}}
   if(!S)S=newState(+$("spd").value,[]);
   peer=new Peer(PRE+room,{debug:0});
@@ -198,17 +198,33 @@ function startHost(restore){isHost=true;
   apply(S);if(!hostTimer)hostTimer=setInterval(hostTick,200)}
 
 // ---------- guest side ----------
+let gTry=0,gTimer=null;
 function startGuest(){isHost=false;$("clock").textContent="接続中…";
   peer=new Peer({debug:0});
-  peer.on("open",()=>{hostConn=peer.connect(PRE+room,{reliable:true});
-    const to=setTimeout(()=>{if(!S)showWarn("部屋が見つかりません","部屋を作った人がページを開いているか確認して、もう一度つないでください。",true)},12000);
-    hostConn.on("open",()=>{clearTimeout(to);hideWarn();hostConn.send({t:"join",k:myKey,nick:myNick()})});
-    hostConn.on("data",d=>{if(!d||typeof d!=="object")return;if(d.t==="state"&&d.s){apply(d.s)}else if(d.t==="err")localErr(d.m)});
-    hostConn.on("close",()=>{showWarn("ホストとの接続が切れました","部屋を作った人がページを閉じたか、通信が切れました。",true)})});
-  peer.on("error",e=>{if(e.type==="peer-unavailable")showWarn("部屋が見つかりません","この部屋はもうないか、部屋を作った人がページを閉じています。部屋を作った人にページを開いてもらって、もう一度つないでください。",true);
-    else showWarn("接続できませんでした（"+e.type+"）","通信状態を確認して、もう一度つないでください。",true)})}
+  peer.on("open",()=>connectHost());
+  peer.on("disconnected",()=>{setTimeout(()=>{try{if(peer&&!peer.destroyed&&peer.disconnected)peer.reconnect()}catch(x){}},1500)});
+  peer.on("error",e=>{if(e.type==="peer-unavailable")retryGuest("部屋を探しています…","部屋を作った人のページが閉じているか、画面が消えているようです。ホストにページを開いてもらうと自動でつながります。");
+    else if(e.type==="network"||e.type==="server-error"||e.type==="socket-error"||e.type==="socket-closed")retryGuest("接続サーバーにつながりません","通信状態を確認しています。Wi-Fiとモバイル回線を切り替えると直ることがあります。");
+    else retryGuest("接続できませんでした（"+e.type+"）","自動でつなぎ直しています。")})}
+function connectHost(){if(hostConn&&hostConn.open)return;try{if(hostConn)hostConn.close()}catch(x){}
+  if(!peer||peer.destroyed){startGuest();return}if(peer.disconnected){try{peer.reconnect()}catch(x){}return}
+  const c=peer.connect(PRE+room,{reliable:true});hostConn=c;
+  const to=setTimeout(()=>{if(!c.open&&hostConn===c)retryGuest("部屋につながりません","ホストのページが開いているか確認しながら、自動でつなぎ直しています。")},10000);
+  c.on("open",()=>{clearTimeout(to);gTry=0;hideWarn();c.send({t:"join",k:myKey,nick:myNick()})});
+  c.on("data",d=>{if(!d||typeof d!=="object")return;if(d.t==="state"&&d.s){apply(d.s)}else if(d.t==="err")localErr(d.m)});
+  c.on("close",()=>{if(hostConn===c)retryGuest("ホストとの接続が切れました","自動でつなぎ直しています。部屋を作った人のページが開いているか確認してください。")});
+  c.on("error",()=>{})}
+function retryGuest(t,b){if(hostConn&&hostConn.open){hideWarn();return}gTry++;if(gTry>30){showWarn(t,b+"（つながらないので止めました）",true);return}
+  showWarn(t+"（"+gTry+"回目）",b,true);clearTimeout(gTimer);gTimer=setTimeout(()=>{gTimer=null;connectHost()},4000)}
 function act(d){d.k=myKey;if(isHost)hostAct(d,null);else if(hostConn&&hostConn.open)hostConn.send(d);else showWarn("ホストにつながっていません","もう一度つないでください。",true)}
 function localErr(m){if(m==="full")showWarn("満員です","この部屋はすでに4人います。");else if(m==="margin")$("msg").textContent="証拠金が足りません（取引量を減らすかレバレッジを上げてください）";else if(m==="watch"){}}
+
+function keepAlive(){if(!room||!peer)return;if(isHost){if(peer.destroyed)startHost(null);else if(peer.disconnected){try{peer.reconnect()}catch(x){}}}
+  else if(!(hostConn&&hostConn.open)&&!gTimer)connectHost()}
+setInterval(keepAlive,5000);
+let wl=null;async function wake(){try{if(room&&navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request("screen");wl.addEventListener("release",()=>{wl=null})}}catch(x){}}
+document.addEventListener("click",wake);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){keepAlive();wake()}});
 
 // ---------- view ----------
 let lastPhaseSeen="";function apply(s){const prevPhase=lastPhaseSeen;S=s;if(S.bar!==lastBarSeen||S.phase!==lastPhaseSeen){barSeenAt=Date.now();lastBarSeen=S.bar;lastPhaseSeen=S.phase}
