@@ -68,6 +68,17 @@ canvas{display:block;width:100%;height:100%}
 .res h2{margin:0 0 6px;font-size:22px}.res .row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(0,0,0,.15)}.res .neg{color:#b0150b}
 .hostc{display:grid;gap:8px;margin-top:14px}.hostc button{font-weight:700}
 .note{font-size:13px;color:var(--mute);margin-top:18px}
+.win{position:fixed;top:0;right:0;bottom:0;left:0;z-index:50;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:16px}
+#conf{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+.wcard{position:relative;background:var(--y);color:#111;padding:26px 20px 20px;max-width:420px;width:100%;text-align:center;border-top:12px solid var(--wc,#111);animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+.wl{font-size:20px;font-weight:700}
+.wn{font-size:46px;font-weight:700;line-height:1.1;margin:10px 0 6px;overflow-wrap:anywhere}
+.wv{font-size:26px;font-weight:700}
+.wr{font-size:15px;margin-top:4px}
+.wme{font-size:18px;font-weight:700;margin-top:16px;padding:10px;background:#fff}
+.wme.lose{background:#111;color:#fff}
+.wcard button{margin-top:16px;width:100%;background:#111;color:#fff;border-color:#111;font-weight:700}
+@keyframes pop{from{transform:scale(.4) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -80,7 +91,7 @@ canvas{display:block;width:100%;height:100%}
   <h2>部屋を作って、友達を呼ぼう</h2>
   <p>実際の過去の為替チャート（1時間足）で最大4人が同時に売買して、資産を競います。部屋を作ると招待リンクが出るので、LINEなどで送るだけ。ログインは不要です。</p>
   <div class="fld"><label for="nick">あなたの名前</label><input id="nick" maxlength="12" autocomplete="nickname" placeholder="たろう"></div>
-  <div class="fld"><label for="spd">チャートの速さ</label><select id="spd"><option value="8000">1本8秒（約40分）</option><option value="4000" selected>1本4秒（約20分）</option><option value="2000">1本2秒（約10分）</option></select></div>
+  <p style="margin:12px 0 0;font-size:14px">1本3秒・1秒ごとに値段が動きます（1ゲーム300本・約15分）。</p>
   <div class="stack"><button class="go" id="bCreate">部屋を作る</button></div>
 </section>
 
@@ -107,8 +118,8 @@ canvas{display:block;width:100%;height:100%}
       <div class="mypos num" id="mypos"></div>
       <div class="ctl"><button class="buy" id="bBuy">買い（上がる）</button><button class="sell" id="bSell">売り（下がる）</button><button class="close" id="bClose" hidden>決済する</button></div>
       <div class="sel">
-        <div><label for="lev">レバレッジ</label><select id="lev"><option value="25">25倍</option><option value="100">100倍</option><option value="200">200倍</option><option value="500">500倍</option><option value="1000">1000倍</option></select></div>
-        <div><label for="lot">取引量</label><select id="lot"><option value="10000">1万通貨</option><option value="50000">5万通貨</option><option value="100000">10万通貨</option><option value="300000">30万通貨</option><option value="1000000">100万通貨</option><option value="max">買える最大</option></select></div>
+        <div><label for="lev">レバレッジ</label><select id="lev"><option value="100">100倍</option><option value="200">200倍</option><option value="500">500倍</option><option value="1000">1000倍</option></select></div>
+        <div><label for="lot">取引量</label><select id="lot"><option value="100000">10万通貨</option><option value="300000">30万通貨</option><option value="500000">50万通貨</option><option value="1000000">100万通貨</option><option value="2000000">200万通貨</option><option value="3000000">300万通貨</option><option value="max">買える最大</option></select></div>
       </div>
     </div>
     <div class="msg" id="msg"></div>
@@ -120,10 +131,21 @@ canvas{display:block;width:100%;height:100%}
   <p class="note" id="guestNote" hidden>ゲームの終了や次のゲームは、部屋を作った人（ホスト）が操作します。</p>
 </section>
 
-<p class="note">各自100万円スタート。資産1,000万円に最初に届いた人がその場で勝ち（誰も届かなければ300本終了時の資産で順位）。証拠金維持率50%割れでロスカット。資産が1万円を切ると0円（破産）扱いになり、5本待てば30万円で復活。BGMは勝っているときは明るい曲、負けているときは暗い曲に切り替わります（iPhoneはマナーモードだと鳴りません）。部屋を作った人がページを閉じると部屋はなくなります。データは実際の1時間足（2008〜2022年から10期間・時刻はGMT）で、1ゲーム300本。いつの相場かは終了時に表示されます。</p>
+<p class="note">各自100万円スタート。資産1,000万円に最初に届いた人がその場で勝ち（誰も届かなければ300本終了時の資産で順位）。証拠金維持率50%割れでロスカット。資産が1万円を切ると0円（破産）扱いになり、5本待てば50万円で復活。最小はレバレッジ100倍・10万通貨から。BGMは勝っているときは明るい曲、負けているときは暗い曲に切り替わります（iPhoneはマナーモードだと鳴りません）。部屋を作った人がページを閉じると部屋はなくなります。データは実際の1時間足（2008〜2022年から10期間・時刻はGMT）で、1ゲーム300本。いつの相場かは終了時に表示されます。</p>
 <p class="note">データ出典：<a href="https://github.com/TheSnowGuru/Financial-Time-Series-Data-Features" style="color:inherit">Financial Time Series Data Features（GitHub）</a>／接続：<a href="https://peerjs.com/" style="color:inherit">PeerJS</a></p>
 </main>
 
+<div class="win" id="win" hidden role="dialog" aria-modal="true" aria-labelledby="wName">
+  <canvas id="conf" aria-hidden="true"></canvas>
+  <div class="wcard" id="wcard">
+    <div class="wl" id="wLabel">優勝</div>
+    <div class="wn" id="wName"></div>
+    <div class="wv num" id="wVal"></div>
+    <div class="wr" id="wReason"></div>
+    <div class="wme" id="wMe"></div>
+    <button id="wClose">順位を見る</button>
+  </div>
+</div>
 <script src="peerjs.min.js"></script>
 <script>
 {
@@ -131,7 +153,7 @@ const $=i=>document.getElementById(i);
 const AL="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 const NM={USDJPY:"米ドル/円",EURJPY:"ユーロ/円",GBPJPY:"ポンド/円"},SP={USDJPY:.004,EURJPY:.008,GBPJPY:.015};
 const COL=["#1D9E75","#D85A30","#7F77DD","#D4A017"];
-const HIS=60,PLAY=300,ST=1e6,VIEW=60,MAXP=4,PRE="fxtaisen-v1-",GOAL=1e7,REVIVE=3e5,WAIT=5,BUST=1e4;
+const HIS=60,PLAY=300,ST=1e6,VIEW=60,MAXP=4,PRE="fxtaisen-v1-",GOAL=1e7,REVIVE=5e5,WAIT=5,BUST=1e4,IV=3000,TICK=1000,SUBS=3,MINU=1e5;
 let WS=[],S=null,isHost=false,room=null,peer=null,conns={},hostConn=null,myKey="",barSeenAt=0,lastBarSeen=-1,lastDrawKey="",hostTimer=null,retryN=0;
 
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
@@ -145,7 +167,10 @@ const d=x=>x.map(y=>y/100);return{pair:a[0],from:a[1],to:a[2],O:d(O),C:d(C),H:d(
 
 const W=()=>WS[S.w];
 const bar=()=>S?S.bar:0;
-const price=b=>W().C[HIS+(b==null?bar():b)];
+function path(i){const w=W(),o=w.O[i],c=w.C[i];return c>=o?[w.L[i],w.H[i],c]:[w.H[i],w.L[i],c]}
+const sub=()=>S&&S.sub!=null?S.sub:SUBS-1;
+const price=b=>{if(b==null){return path(HIS+bar())[sub()]}return W().C[HIS+b]};
+function partial(i){const w=W(),o=w.O[i];if(i!==HIS+bar()||sub()===SUBS-1)return{o,c:w.C[i],h:w.H[i],l:w.L[i]};const p=path(i).slice(0,sub()+1),c=p[p.length-1];return{o,c,h:Math.max(o,...p),l:Math.min(o,...p)}}
 function upl(p){return p.pos?(price()-p.pos.px)*p.pos.dir*p.pos.u:0}
 function eq(p){return p.bal+upl(p)}
 function mg(p){return p.pos?p.pos.px*p.pos.u/p.pos.lv:0}
@@ -158,7 +183,7 @@ function hideWarn(){$("warn").hidden=true}
 // ---------- host side ----------
 function newState(iv,keep){let w;do{w=Math.floor(Math.random()*WS.length)}while(S&&w===S.w&&WS.length>1);
   const players=(keep||[]).map(p=>({k:p.k,nick:p.nick,bal:ST,pos:null,n:0,win:0,lc:0,out:false,ready:false,rv:0,reviveAt:null}));
-  return{phase:"lobby",w,iv,bar:0,barT:0,players,winner:null}}
+  return{phase:"lobby",w,iv:IV,bar:0,sub:SUBS-1,barT:0,players,winner:null}}
 function hostSave(){ls.set("fx-host-"+room,JSON.stringify(S))}
 function broadcast(){hostSave();const m={t:"state",s:S};for(const id in conns){try{conns[id].send(m)}catch(e){}}apply(S)}
 function settle(p,why){const out=price()-p.pos.dir*SP[W().pair]/2,pl=(out-p.pos.px)*p.pos.dir*p.pos.u,bal=p.bal+pl;
@@ -172,22 +197,22 @@ function hostAct(d,conn){const ps=S.players;let p=ps.find(x=>x.k===d.k);const ni
   case"nick":if(p)p.nick=nick;break;
   case"ready":if(p&&S.phase==="lobby")p.ready=!!d.v;break;
   case"leave":if(p&&(S.phase==="lobby"||p.k!==myKey))S.players=ps.filter(x=>x!==p);break;
-  case"open":{if(!p||p.pos||p.out||p.late||S.phase!=="playing")return;const lv=[25,100,200,500,1000].includes(+d.lv)?+d.lv:25,c=price(),u=d.lot==="max"?Math.floor(eq(p)*lv/c*.98/1000)*1000:Math.max(0,Math.floor(+d.lot||0));
-    const px=c+(d.dir>0?1:-1)*SP[W().pair]/2;if(u<1000||px*u/lv>eq(p)){conn?conn.send({t:"err",m:"margin"}):localErr("margin");return}
+  case"open":{if(!p||p.pos||p.out||p.late||S.phase!=="playing")return;const lv=[100,200,500,1000].includes(+d.lv)?+d.lv:100,c=price(),u=d.lot==="max"?Math.floor(eq(p)*lv/c*.98/1e5)*1e5:Math.max(0,Math.floor(+d.lot||0));
+    const px=c+(d.dir>0?1:-1)*SP[W().pair]/2;if(u<MINU||px*u/lv>eq(p)){conn?conn.send({t:"err",m:"margin"}):localErr("margin");return}
     p.pos={dir:d.dir>0?1:-1,u,px,lv,at:S.bar};break}
   case"close":if(!p||!p.pos||S.phase!=="playing")return;settle(p);break;
   default:return}
   checkStart();if(checkWin())return;broadcast()}
-function checkStart(){if(S.phase!=="lobby")return;const ps=S.players;if(ps.length&&ps.every(p=>p.ready)){S.phase="playing";S.bar=0;S.barT=Date.now()+3000;ps.forEach(p=>{p.late=false})}}
-function hostTick(){if(!S||S.phase!=="playing")return;if(Date.now()-S.barT<S.iv)return;
-  S.bar++;S.barT=Date.now();
+function checkStart(){if(S.phase!=="lobby")return;const ps=S.players;if(ps.length&&ps.every(p=>p.ready)){S.phase="playing";S.bar=0;S.sub=SUBS-1;S.barT=Date.now()+3000;ps.forEach(p=>{p.late=false})}}
+function hostTick(){if(!S||S.phase!=="playing")return;if(Date.now()-S.barT<TICK)return;
+  S.barT=Date.now();if(sub()<SUBS-1)S.sub=sub()+1;else{S.bar++;S.sub=0}
   S.players.forEach(p=>{if(p.pos&&eq(p)<mg(p)*.5)settle(p,"lc");if(p.out&&p.reviveAt!=null&&S.bar>=p.reviveAt){p.out=false;p.bal=REVIVE;p.reviveAt=null;p.rv=(p.rv||0)+1}});
   if(checkWin())return;
-  if(S.bar>=PLAY-1)endGame(true);else broadcast()}
+  if(S.bar>=PLAY-1&&sub()===SUBS-1)endGame(true);else broadcast()}
 function endGame(auto){if(S.phase!=="playing")return;S.players.forEach(p=>{if(p.pos)settle(p)});S.phase="ended";broadcast()}
 function startHost(restore){isHost=true;try{if(peer&&!peer.destroyed)peer.destroy()}catch(x){}
   if(restore){try{S=JSON.parse(restore)}catch(e){S=null}}
-  if(!S)S=newState(+$("spd").value,[]);
+  if(!S)S=newState(IV,[]);
   peer=new Peer(PRE+room,{debug:0});
   peer.on("open",()=>{retryN=0;hideWarn();if(!mine())hostAct({t:"join",k:myKey,nick:myNick()});else broadcast()});
   peer.on("connection",c=>{c.on("open",()=>{conns[c.peer]=c;c.send({t:"state",s:S})});c.on("data",d=>{if(d&&typeof d==="object"&&typeof d.k==="string")hostAct(d,c)});c.on("close",()=>{delete conns[c.peer]});c.on("error",()=>{delete conns[c.peer]})});
@@ -227,7 +252,7 @@ document.addEventListener("click",wake);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){keepAlive();wake()}});
 
 // ---------- view ----------
-let lastPhaseSeen="";function apply(s){const prevPhase=lastPhaseSeen;S=s;if(S.bar!==lastBarSeen||S.phase!==lastPhaseSeen){barSeenAt=Date.now();lastBarSeen=S.bar;lastPhaseSeen=S.phase}
+let lastPhaseSeen="";function apply(s){const prevPhase=lastPhaseSeen;S=s;if(prevPhase==="playing"&&S.phase==="ended")setTimeout(celebrate,50);if(S.phase!=="ended")closeWin();const tk=S.bar*10+sub();if(tk!==lastBarSeen||S.phase!==lastPhaseSeen){barSeenAt=Date.now();lastBarSeen=tk;lastPhaseSeen=S.phase}
   const p=mine();if(prevPhase==="playing"&&p&&p.lc&&p.lc>(apply.lc||0))sadSting();apply.lc=p?p.lc:0;
   render()}
 function render(){
@@ -238,7 +263,7 @@ function render(){
 function lobbyUI(){const ps=S.players,p=mine(),n=ps.length,ok=ps.filter(x=>x.ready).length;
   $("pair").textContent="通貨ペアは開始まで秘密";$("clock").textContent="参加受付中";$("lbTitle").textContent="参加受付中（"+n+"/"+MAXP+"人）";
   $("shareBox").hidden=false;$("roomLink").value=location.origin+location.pathname+"?room="+room;$("bShare").hidden=!navigator.share;
-  $("lbSub").textContent="名前を入れて「準備OK」を押してください。全員が準備OKになると自動でスタートします。1本"+(S.iv/1000)+"秒・300本。資産1,000万円に最初に届いた人がその場で勝ち。資産が1万円を切ると0円（破産）になり、5本待てば30万円で復活します。";
+  $("lbSub").textContent="名前を入れて「準備OK」を押してください。全員が準備OKになると自動でスタートします。1本3秒（1秒ごとに値段が動く）・300本・約15分。資産1,000万円に最初に届いた人がその場で勝ち。資産が1万円を切ると0円（破産）になり、5本待てば50万円で復活します。";
   const sl=$("slots");sl.textContent="";
   for(let i=0;i<MAXP;i++){const d=document.createElement("div");if(i>=n){d.className="slot empty";d.textContent="空き";sl.appendChild(d);continue}
     const x=ps[i];d.className="slot"+(x.ready?" ok":"");d.style.setProperty("--c",COL[i]);const b=document.createElement("b");b.textContent=nameOf(x)+(i===0?" ★ホスト":"");
@@ -250,9 +275,9 @@ function gameUI(){const w=W(),b=bar(),p=mine(),ended=S.phase==="ended";
   $("pair").textContent=NM[w.pair]+"・1時間足";
   const pre=S.phase==="playing"&&Date.now()<S.barT&&b===0;
   $("clock").textContent=ended?"終了（"+(b+1)+"本目）":pre?"開始まで "+Math.ceil((S.barT-Date.now())/1000)+"秒":(b+1)+"本目 / "+PLAY;
-  const c=price(),d=b>0?c-price(b-1):0;$("px").textContent=c.toFixed(2);$("chg").textContent="1本前比 "+(d>=0?"+":"−")+Math.abs(d).toFixed(2);
+  const c=price(),d=c-W().C[HIS+b-1];$("px").textContent=c.toFixed(2);$("chg").textContent="前の足比 "+(d>=0?"+":"−")+Math.abs(d).toFixed(2);
   $("hostc").hidden=!isHost;$("bEnd").hidden=ended;$("bAgain").hidden=!ended;$("guestNote").hidden=isHost;
-  const key=S.bar+"|"+S.phase+"|"+JSON.stringify(S.players.map(x=>[x.pos&&x.pos.px,x.k]));if(key!==lastDrawKey){lastDrawKey=key;draw()}
+  const key=S.bar+"|"+sub()+"|"+S.phase+"|"+JSON.stringify(S.players.map(x=>[x.pos&&x.pos.px,x.k]));if(key!==lastDrawKey){lastDrawKey=key;draw()}
   cards();meUI(p,ended);if(ended)result();else $("res").hidden=true}
 function cards(){const ps=S.players,vals=ps.map(x=>({x,v:eq(x)})).sort((a,c)=>c.v-a.v),rk=new Map();vals.forEach((o,j)=>rk.set(o.x,j+1));
   const bd=$("board");bd.textContent="";
@@ -269,7 +294,7 @@ function meUI(p,ended){
   $("bBuy").hidden=$("bSell").hidden=!!p.pos;$("bClose").hidden=!p.pos;for(const k of["bBuy","bSell","bClose"])$(k).disabled=!live;
   $("lev").disabled=$("lot").disabled=!!p.pos;
   const mp=$("mypos");mp.textContent="";const a=document.createElement("span"),c=document.createElement("b");
-  if(p.out){a.textContent="0円になりました。あと"+Math.max(1,p.reviveAt-S.bar)+"本待つと30万円で復活します";c.textContent="0円"}
+  if(p.out){a.textContent="0円になりました。あと"+Math.max(1,p.reviveAt-S.bar)+"本待つと50万円で復活します";c.textContent="0円"}
   else if(p.pos){const u=upl(p),m=Math.round(eq(p)/mg(p)*100);a.textContent=(p.pos.dir>0?"買い ":"売り ")+man(p.pos.u)+"通貨 @"+p.pos.px.toFixed(3)+"・"+p.pos.lv+"倍・維持率"+m+"%";c.textContent=yen(u);c.className=u<0?"neg":"pos"}
   else{a.textContent=pre?"まもなくスタート":"ポジションなし";c.textContent=ya(p.bal)}
   mp.append(a,c)}
@@ -281,18 +306,18 @@ const cv=$("cv");
 function draw(){if(!S||S.phase==="lobby"||!WS.length)return;const r=cv.getBoundingClientRect();if(!r.width)return;const dp=devicePixelRatio||1;cv.width=r.width*dp;cv.height=r.height*dp;const g=cv.getContext("2d");g.setTransform(dp,0,0,dp,0,0);
   const w=W(),cs=getComputedStyle(document.body),ink=cs.color,mu=getComputedStyle($("chg")).color,Wd=r.width,Ht=r.height,pr=52,pt=56,pb=14,e=HIS+bar(),s=Math.max(25,e-VIEW+1);let lo=1e9,hi=-1e9,i;
   const ps=S.players;
-  for(i=s;i<=e;i++){lo=Math.min(lo,w.L[i]);hi=Math.max(hi,w.H[i])}ps.forEach(p=>{if(p.pos){lo=Math.min(lo,p.pos.px);hi=Math.max(hi,p.pos.px)}});
+  for(i=s;i<=e;i++){const q=partial(i);lo=Math.min(lo,q.l);hi=Math.max(hi,q.h)}ps.forEach(p=>{if(p.pos){lo=Math.min(lo,p.pos.px);hi=Math.max(hi,p.pos.px)}});
   const m=(hi-lo)*.06||.05;lo-=m;hi+=m;const y=v=>pt+(hi-v)/(hi-lo)*(Ht-pt-pb),cw=(Wd-pr-8)/VIEW,x=j=>8+(j-s+.5)*cw;
   const rg=hi-lo;let st=Math.pow(10,Math.floor(Math.log10(rg/4)));const nn=rg/4/st;st*=nn<1.5?1:nn<3.5?2:nn<7.5?5:10;
   g.font="12px 'Hanken Grotesk',sans-serif";g.textBaseline="middle";
   for(let v=Math.ceil(lo/st)*st;v<hi;v+=st){g.fillStyle=mu;g.globalAlpha=.3;g.fillRect(0,y(v),Wd-pr,1);g.globalAlpha=1;g.fillText(v.toFixed(st<.1?2:st<1?1:0),Wd-pr+6,y(v))}
   g.strokeStyle=mu;g.lineWidth=1.4;g.beginPath();for(i=s;i<=e;i++){let sm=0;for(let j=i-24;j<=i;j++)sm+=w.C[j];i===s?g.moveTo(x(i),y(sm/25)):g.lineTo(x(i),y(sm/25))}g.stroke();
   const bw=Math.max(1.5,cw*.7);g.lineWidth=1;g.strokeStyle=ink;
-  for(i=s;i<=e;i++){const o=w.O[i],c=w.C[i],t=y(Math.max(o,c)),h=Math.max(1,Math.abs(y(o)-y(c))),xi=Math.round(x(i))+.5;g.beginPath();g.moveTo(xi,y(w.H[i]));g.lineTo(xi,t);g.moveTo(xi,t+h);g.lineTo(xi,y(w.L[i]));g.stroke();
+  for(i=s;i<=e;i++){const q=partial(i),o=q.o,c=q.c,t=y(Math.max(o,c)),h=Math.max(1,Math.abs(y(o)-y(c))),xi=Math.round(x(i))+.5;g.beginPath();g.moveTo(xi,y(q.h));g.lineTo(xi,t);g.moveTo(xi,t+h);g.lineTo(xi,y(q.l));g.stroke();
     if(c>=o){g.clearRect(x(i)-bw/2,t,bw,h);g.strokeRect(x(i)-bw/2+.5,t+.5,Math.max(1,bw-1),Math.max(0,h-1))}else{g.fillStyle=ink;g.fillRect(x(i)-bw/2,t,bw,h)}}
   ps.forEach((p,pi)=>{if(!p.pos)return;g.fillStyle=COL[pi];g.fillRect(0,y(p.pos.px)-1.5,Wd-pr,3);const k=HIS+p.pos.at;if(k>=s){const d=p.pos.dir,my=d>0?y(w.L[k])+12:y(w.H[k])-12;g.beginPath();g.moveTo(x(k),my-6*d);g.lineTo(x(k)-6,my+5*d);g.lineTo(x(k)+6,my+5*d);g.closePath();g.fill()}});
   const cy=y(price());g.fillStyle=ink;g.fillRect(Wd-pr,cy-10,pr,20);g.fillStyle=cs.backgroundColor;g.font="bold 12px 'Hanken Grotesk',sans-serif";g.fillText(price().toFixed(2),Wd-pr+5,cy)}
-function frame(){if(S&&S.phase==="playing"){const pre=Date.now()<S.barT&&S.bar===0;$("prog").style.width=pre?"0":Math.min(100,(Date.now()-barSeenAt)/S.iv*100)+"%";if(pre)gameUI()}else if(S&&S.phase==="ended")$("prog").style.width="100%"}
+function frame(){if(S&&S.phase==="playing"){const pre=Date.now()<S.barT&&S.bar===0;$("prog").style.width=pre?"0":Math.min(100,(sub()+Math.min(1,(Date.now()-barSeenAt)/TICK))/SUBS*100)+"%";if(pre)gameUI()}else if(S&&S.phase==="ended")$("prog").style.width="100%"}
 setInterval(frame,200);
 
 // ---- BGM (Web Audio) ----
@@ -326,21 +351,58 @@ function setMood(m,fast){if(!AC||m===mood)return;mood=m;const t=AC.currentTime,f
 function moodCheck(){if(!bgmOn)return;const p=mine();let m="win";if(p){const b=bar();m=eq(p,b)>=ST?"win":"lose"}setMood(m)}
 function sadSting(){if(!AC||!bgmOn)return;const t=AC.currentTime+.05;[[62,.45],[61,.45],[60,.45],[59,1.6]].reduce((tt,[n,d])=>{tone(tt,n,d,"sawtooth",.18,master,{lp:1100,q:4,vib:d>1?6:0,vibAmt:30,a:.03,slide:d>1?-1:0});return tt+d*.95},t)}
 function toggleBgm(){
-  if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){$("bgmLbl").textContent="この端末では音を鳴らせません";return}
-    master=AC.createGain();master.gain.value=0;master.connect(AC.destination);gW=AC.createGain();gL=AC.createGain();gW.gain.value=0;gL.gain.value=0;gW.connect(master);gL.connect(master);
-    noiseBuf=AC.createBuffer(1,AC.sampleRate*.1,AC.sampleRate);const ch=noiseBuf.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;
-    TR.win.t=TR.lose.t=AC.currentTime+.1;schedT=setInterval(scheduler,60)}
+  if(!ensureAC()){$("bgmLbl").textContent="この端末では音を鳴らせません";return}
   bgmOn=!bgmOn;const t=AC.currentTime;
   if(bgmOn){AC.resume&&AC.resume();master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t);master.gain.linearRampToValueAtTime(.55,t+.4);mood=null;moodCheck()}
   else{master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t);master.gain.linearRampToValueAtTime(0,t+.3);$("bgmLbl").textContent=""}
   $("bBgm").setAttribute("aria-pressed",bgmOn);$("bBgm").textContent=bgmOn?"♪ BGM 停止":"♪ BGM"}
 
 
+// ---------- winner screen + jingles ----------
+let confT=null;
+function ensureAC(){if(AC)return true;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return false}
+  master=AC.createGain();master.gain.value=0;master.connect(AC.destination);gW=AC.createGain();gL=AC.createGain();gW.gain.value=0;gL.gain.value=0;gW.connect(master);gL.connect(master);
+  noiseBuf=AC.createBuffer(1,AC.sampleRate*.1,AC.sampleRate);const ch=noiseBuf.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;
+  TR.win.t=TR.lose.t=AC.currentTime+.1;schedT=setInterval(scheduler,60);return true}
+document.addEventListener("click",()=>{if(ensureAC()&&AC.resume)AC.resume()},{capture:true});
+function duck(sec){if(!AC||!bgmOn)return;const t=AC.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t);master.gain.linearRampToValueAtTime(.05,t+.3);master.gain.setValueAtTime(.05,t+sec);master.gain.linearRampToValueAtTime(.55,t+sec+1.5)}
+function jout(){const g=AC.createGain();g.gain.value=.9;g.connect(AC.destination);return g}
+function roll(t,dur,dest){for(let x=0;x<dur;x+=.045)hat(t+x,dest,.05+.25*(x/dur))}
+function fanfare(){if(!AC)return;AC.resume&&AC.resume();duck(7);const o=jout(),t=AC.currentTime+.08;
+  roll(t,1.1,o);kick(t+1.15,o,.9);
+  const s=t+1.2,b=.16,seq=[[72,1],[72,1],[72,1],[72,3],[68,3],[70,3],[72,2],[70,1],[72,6]];
+  let x=s;seq.forEach(([n,l])=>{tone(x,n,b*l*1.05,"square",.09,o,{lp:3500});tone(x,n-12,b*l*1.05,"sawtooth",.05,o,{lp:2000});x+=b*l});
+  [[60,64,67],[56,60,63],[58,62,65],[60,64,67]].forEach((c,i)=>{const at=s+[0,b*6,b*9,b*12][i],d=i===3?b*8:b*3;c.forEach(n=>tone(at,n,d,"triangle",.07,o,{a:.02}));tone(at,c[0]-24,d,"triangle",.25,o);kick(at,o,.6)});
+  const e=x;[84,88,91,96].forEach((n,i)=>tone(e+i*.06,n,1.6,"sine",.06,o,{a:.01}));hat(e,o,.3)}
+function loseJingle(){if(!AC)return;AC.resume&&AC.resume();duck(7);const o=jout(),t=AC.currentTime+.1;
+  [[67,.55],[66,.55],[65,.55],[64,2.2]].reduce((x,[n,d],i)=>{tone(x,n,d,"sawtooth",.16,o,{lp:1000,q:5,vib:i===3?5:0,vibAmt:35,a:.04,slide:i===3?-2:0});tone(x,n-24,d,"sine",.18,o,{a:.05});return x+.6},t);
+  const e=t+2.6;[[45,48,52],[44,47,51]].forEach((c,i)=>c.forEach(n=>tone(e+i*1.2,n,1.4,"sine",.06,o,{a:.2,det:i?-15:0})));kick(e+2.4,o,.5)}
+function winnerOf(){const ps=S.players.filter(x=>!x.late);if(!ps.length)return null;const w=S.winner&&ps.find(x=>x.k===S.winner);return w||ps.map(x=>({x,v:eq(x)})).sort((a,c)=>c.v-a.v)[0].x}
+function celebrate(){if(!S||S.phase!=="ended")return;const w=winnerOf();if(!w)return;const i=S.players.indexOf(w),me=mine(),byGoal=!!S.winner;
+  $("wcard").style.setProperty("--wc",COL[i]||"#111");
+  $("wLabel").textContent=byGoal?"1,000万円 到達！優勝":"優勝";
+  $("wName").textContent=w.nick||"プレイヤー";
+  $("wVal").textContent=ya(eq(w));
+  $("wReason").textContent=byGoal?"資産1,000万円に一番乗り":"300本終了時点で資産1位";
+  const ranked=S.players.filter(x=>!x.late).map(x=>({x,v:eq(x)})).sort((a,c)=>c.v-a.v),myRank=me?ranked.findIndex(o=>o.x===me)+1:0;
+  const wm=$("wMe");if(!me||me.late){wm.hidden=true}else{wm.hidden=false;if(me===w){wm.className="wme";wm.textContent="あなたの勝ち！おめでとう！"}else{wm.className="wme lose";wm.textContent="あなたは"+myRank+"位（"+ya(eq(me))+"）"}}
+  $("win").hidden=false;$("wClose").focus();
+  if(me&&me===w)fanfare();else if(me&&!me.late)loseJingle();
+  confetti(me&&me!==w&&!me.late?6:9)}
+function closeWin(){if($("win").hidden)return;$("win").hidden=true;cancelAnimationFrame(confT);confT=null}
+function confetti(sec){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;const c=$("conf"),g=c.getContext("2d"),dp=devicePixelRatio||1;c.width=innerWidth*dp;c.height=innerHeight*dp;g.setTransform(dp,0,0,dp,0,0);
+  const cols=COL.concat(["#ffe600","#ffffff","#e24b4a"]),P=[];for(let i=0;i<170;i++)P.push({x:Math.random()*innerWidth,y:-Math.random()*innerHeight,vx:(Math.random()-.5)*1.6,vy:2+Math.random()*3,r:Math.random()*6,vr:(Math.random()-.5)*.3,w:6+Math.random()*7,h:4+Math.random()*5,c:cols[i%cols.length]});
+  const end=Date.now()+sec*1000;
+  (function step(){g.clearRect(0,0,innerWidth,innerHeight);const live=Date.now()<end;P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;if(p.y>innerHeight+20&&live){p.y=-10;p.x=Math.random()*innerWidth}g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;g.fillRect(-p.w/2,-p.h/2,p.w,p.h);g.restore()});
+    if(live||P.some(p=>p.y<innerHeight+20))confT=requestAnimationFrame(step);else g.clearRect(0,0,innerWidth,innerHeight)})()}
+$("wClose").onclick=closeWin;
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeWin()});
+
 // ---------- wiring ----------
 let nickT=null;function nickInput(e){const v=e.target.value;$("nick").value=$("nick2").value=v;ls.set("fx-nick",v);clearTimeout(nickT);nickT=setTimeout(()=>{if(mine())act({t:"nick",nick:myNick()})},500)}
 $("nick").addEventListener("input",nickInput);$("nick2").addEventListener("input",nickInput);
 $("nick").value=$("nick2").value=ls.get("fx-nick")||"";
-$("bCreate").onclick=()=>{const id=Math.random().toString(36).slice(2,8);ls.set("fx-hostof",id);ls.set("fx-speed",$("spd").value);ls.set("fx-host-"+id,"");location.search="?room="+id};
+$("bCreate").onclick=()=>{const id=Math.random().toString(36).slice(2,8);ls.set("fx-hostof",id);ls.set("fx-host-"+id,"");location.search="?room="+id};
 $("bReady").onclick=()=>{const p=mine();if(p)act({t:"ready",v:!p.ready})};
 $("bLeave").onclick=()=>{act({t:"leave"});setTimeout(()=>{location.search=""},300)};
 $("bBuy").onclick=()=>{$("msg").textContent="";act({t:"open",dir:1,lv:$("lev").value,lot:$("lot").value})};
@@ -359,7 +421,7 @@ async function boot(){
   room=(new URLSearchParams(location.search).get("room")||"").replace(/[^a-z0-9]/g,"").slice(0,12)||null;
   if(!room){render();return}
   if(typeof Peer==="undefined"){showWarn("接続の仕組みを読み込めません","peerjs.min.js が同じ場所に置かれているか確認してください。");return}
-  if(ls.get("fx-hostof")===room){$("spd").value=ls.get("fx-speed")||"4000";startHost(ls.get("fx-host-"+room)||null)}else startGuest();
+  if(ls.get("fx-hostof")===room){startHost(ls.get("fx-host-"+room)||null)}else startGuest();
 }
 boot();
 }
