@@ -131,7 +131,7 @@ canvas{display:block;width:100%;height:100%}
   <p class="note" id="guestNote" hidden>ゲームの終了や次のゲームは、部屋を作った人（ホスト）が操作します。</p>
 </section>
 
-<p class="note">各自100万円スタート。資産1,000万円に最初に届いた人がその場で勝ち（誰も届かなければ300本終了時の資産で順位）。証拠金維持率50%割れでロスカット。資産が1万円を切ると0円（破産）扱いになり、5本待てば50万円で復活。最小はレバレッジ100倍・10万通貨から。BGMは勝っているときは明るい曲、負けているときは暗い曲に切り替わります（iPhoneはマナーモードだと鳴りません）。部屋を作った人がページを閉じると部屋はなくなります。データは実際の1時間足（2008〜2022年から10期間・時刻はGMT）で、1ゲーム300本。いつの相場かは終了時に表示されます。</p>
+<p class="note">各自100万円スタート。資産1,000万円に最初に届いた人がその場で勝ち（誰も届かなければ300本終了時の資産で順位）。証拠金維持率50%割れでロスカット。資産が最小の取引（10万通貨・1000倍）の証拠金（約1〜2万円）に足りなくなると0円（破産）扱いになり、5本待てば50万円で復活。最小はレバレッジ100倍・10万通貨から。BGMは勝っているときは明るい曲、負けているときは暗い曲に切り替わります（iPhoneはマナーモードだと鳴りません）。部屋を作った人がページを閉じると部屋はなくなります。データは実際の1時間足（2008〜2022年から10期間・時刻はGMT）で、1ゲーム300本。いつの相場かは終了時に表示されます。</p>
 <p class="note">データ出典：<a href="https://github.com/TheSnowGuru/Financial-Time-Series-Data-Features" style="color:inherit">Financial Time Series Data Features（GitHub）</a>／接続：<a href="https://peerjs.com/" style="color:inherit">PeerJS</a></p>
 </main>
 
@@ -188,7 +188,8 @@ function newState(iv,keep){let w;do{w=Math.floor(Math.random()*WS.length)}while(
 function hostSave(){ls.set("fx-host-"+room,JSON.stringify(S))}
 function broadcast(){hostSave();const m={t:"state",s:S};for(const id in conns){try{conns[id].send(m)}catch(e){}}apply(S)}
 function settle(p,why){const out=price()-p.pos.dir*SP[W().pair]/2,pl=(out-p.pos.px)*p.pos.dir*p.pos.u,bal=p.bal+pl;
-  p.pos=null;p.bal=Math.max(0,bal);p.n++;if(pl>0)p.win++;if(why==="lc")p.lc++;if(p.bal<BUST){p.bal=0;p.out=true;p.reviveAt=S.bar+WAIT}}
+  p.pos=null;p.bal=Math.max(0,bal);p.n++;if(pl>0)p.win++;if(why==="lc")p.lc++;if(p.bal<minNeed()){p.bal=0;p.out=true;p.reviveAt=S.bar+WAIT}}
+function minNeed(){return Math.max(BUST,(price()+SP[W().pair])*MINU/1000)}
 function checkWin(){if(S.phase!=="playing")return false;const w=S.players.filter(p=>!p.late).map(p=>({p,v:eq(p)})).filter(o=>o.v>=GOAL).sort((a,b)=>b.v-a.v)[0];if(!w)return false;S.winner=w.p.k;endGame();return true}
 function hostAct(d,conn){const ps=S.players;let p=ps.find(x=>x.k===d.k);const nick=(String(d.nick||"").trim()||"プレイヤー").slice(0,12);
   switch(d.t){
@@ -207,7 +208,7 @@ function hostAct(d,conn){const ps=S.players;let p=ps.find(x=>x.k===d.k);const ni
 function checkStart(){if(S.phase!=="lobby")return;const ps=S.players;if(ps.length&&ps.every(p=>p.ready)){S.phase="playing";S.bar=0;S.sub=SUBS-1;S.barT=Date.now()+3000;ps.forEach(p=>{p.late=false})}}
 function hostTick(){if(!S||S.phase!=="playing")return;if(Date.now()-S.barT<TICK)return;
   S.barT=Date.now();if(sub()<SUBS-1)S.sub=sub()+1;else{S.bar++;S.sub=0}
-  S.players.forEach(p=>{if(p.pos&&eq(p)<mg(p)*.5)settle(p,"lc");if(p.out&&p.reviveAt!=null&&S.bar>=p.reviveAt){p.out=false;p.bal=REVIVE;p.reviveAt=null;p.rv=(p.rv||0)+1}});
+  S.players.forEach(p=>{if(p.pos&&eq(p)<mg(p)*.5)settle(p,"lc");if(!p.pos&&!p.out&&!p.late&&p.bal<minNeed()){p.bal=0;p.out=true;p.reviveAt=S.bar+WAIT}if(p.out&&p.reviveAt!=null&&S.bar>=p.reviveAt){p.out=false;p.bal=REVIVE;p.reviveAt=null;p.rv=(p.rv||0)+1}});
   if(checkWin())return;
   if(S.bar>=PLAY-1&&sub()===SUBS-1)endGame(true);else broadcast()}
 function endGame(auto){if(S.phase!=="playing")return;S.players.forEach(p=>{if(p.pos)settle(p)});S.phase="ended";broadcast()}
@@ -264,7 +265,7 @@ function render(){
 function lobbyUI(){const ps=S.players,p=mine(),n=ps.length,ok=ps.filter(x=>x.ready).length;
   $("pair").textContent="通貨ペアは開始まで秘密";$("clock").textContent="参加受付中";$("lbTitle").textContent="参加受付中（"+n+"/"+MAXP+"人）";
   $("shareBox").hidden=false;$("roomLink").value=location.origin+location.pathname+"?room="+room;$("bShare").hidden=!navigator.share;
-  $("lbSub").textContent="名前を入れて「準備OK」を押してください。全員が準備OKになると自動でスタートします。1本2秒・300本・約10分。資産1,000万円に最初に届いた人がその場で勝ち。資産が1万円を切ると0円（破産）になり、5本待てば50万円で復活します。";
+  $("lbSub").textContent="名前を入れて「準備OK」を押してください。全員が準備OKになると自動でスタートします。1本2秒・300本・約10分。資産1,000万円に最初に届いた人がその場で勝ち。資産が最小の取引（10万通貨・1000倍）の証拠金に足りなくなると0円（破産）になり、5本待てば50万円で復活します。";
   const sl=$("slots");sl.textContent="";
   for(let i=0;i<MAXP;i++){const d=document.createElement("div");if(i>=n){d.className="slot empty";d.textContent="空き";sl.appendChild(d);continue}
     const x=ps[i];d.className="slot"+(x.ready?" ok":"");d.style.setProperty("--c",COL[i]);const b=document.createElement("b");b.textContent=nameOf(x)+(i===0?" ★ホスト":"");
