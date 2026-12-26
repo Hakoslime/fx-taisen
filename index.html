@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FXトレード対戦</title>
-<meta name="description" content="実際の過去の為替1時間足で、最大4人がリンクだけで集まって売買を競う対戦ゲーム。">
+<meta name="description" content="実際の過去の為替1時間足で、最大6人がリンクだけで集まって売買を競う対戦ゲーム。">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:#fff;--ink:#111;--mute:#6b6b66;--con:#e4e4e0;--y:#ffe600;--loss:#c4261d;--win:#0f7a4f}
@@ -89,9 +89,9 @@ canvas{display:block;width:100%;height:100%}
 
 <section class="yb" id="home" hidden>
   <h2>部屋を作って、友達を呼ぼう</h2>
-  <p>実際の過去の為替チャート（1時間足）で最大4人が同時に売買して、資産を競います。部屋を作ると招待リンクが出るので、LINEなどで送るだけ。ログインは不要です。</p>
+  <p>実際の過去の為替チャート（1時間足）で最大6人が同時に売買して、資産を競います。部屋を作ると招待リンクが出るので、LINEなどで送るだけ。ログインは不要です。</p>
   <div class="fld"><label for="nick">あなたの名前</label><input id="nick" maxlength="12" autocomplete="nickname" placeholder="たろう"></div>
-  <p style="margin:12px 0 0;font-size:14px">1本3秒・1秒ごとに値段が動きます（1ゲーム300本・約15分）。</p>
+  <p style="margin:12px 0 0;font-size:14px">1本2秒で足が進みます（1ゲーム300本・約10分）。</p>
   <div class="stack"><button class="go" id="bCreate">部屋を作る</button></div>
 </section>
 
@@ -152,8 +152,8 @@ canvas{display:block;width:100%;height:100%}
 const $=i=>document.getElementById(i);
 const AL="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 const NM={USDJPY:"米ドル/円",EURJPY:"ユーロ/円",GBPJPY:"ポンド/円"},SP={USDJPY:.004,EURJPY:.008,GBPJPY:.015};
-const COL=["#1D9E75","#D85A30","#7F77DD","#D4A017"];
-const HIS=60,PLAY=300,ST=1e6,VIEW=60,MAXP=4,PRE="fxtaisen-v1-",GOAL=1e7,REVIVE=5e5,WAIT=5,BUST=1e4,IV=3000,TICK=1000,SUBS=3,MINU=1e5;
+const COL=["#1D9E75","#D85A30","#7F77DD","#D4A017","#378ADD","#D4537E"];
+const HIS=60,PLAY=300,ST=1e6,VIEW=60,MAXP=6,PRE="fxtaisen-v1-",GOAL=1e7,REVIVE=5e5,WAIT=5,BUST=1e4,IV=2000,TICK=2000,SUBS=1,MINU=1e5;
 let WS=[],S=null,isHost=false,room=null,peer=null,conns={},hostConn=null,myKey="",barSeenAt=0,lastBarSeen=-1,lastDrawKey="",hostTimer=null,retryN=0;
 
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
@@ -168,11 +168,10 @@ const d=x=>x.map(y=>y/100);return{pair:a[0],from:a[1],to:a[2],O:d(O),C:d(C),H:d(
 const W=()=>WS[S.w];
 const bar=()=>S?S.bar:0;
 function rnd(n){let x=(n|0)+0x6D2B79F5;x=Math.imul(x^x>>>15,x|1);x^=x+Math.imul(x^x>>>7,x|61);return((x^x>>>14)>>>0)/4294967296}
-function gz(s){const u=Math.max(1e-9,rnd(s)),v=rnd(s+50);return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
-const pcache={};function path(i){const key=S.w+":"+i;if(pcache[key])return pcache[key];const w=W(),o=w.O[i],h=w.H[i],l=w.L[i],c=w.C[i],s=S.w*100003+i*7,sg=(h-l)/1.45,v=sg*sg/3,r=x=>Math.round(x*100)/100;const x1=r(o+(c-o)/3+Math.sqrt(2*v/3)*gz(s+1)),x2=r(x1+(c-x1)/2+Math.sqrt(v/2)*gz(s+2));return pcache[key]=[x1,x2,c]}
+function path(i){return[W().C[i]]}
 const sub=()=>S&&S.sub!=null?S.sub:SUBS-1;
 const price=b=>{if(b==null){return path(HIS+bar())[sub()]}return W().C[HIS+b]};
-function partial(i){const w=W(),o=w.O[i];if(i<HIS)return{o,c:w.C[i],h:w.H[i],l:w.L[i]};if(i!==HIS+bar()||sub()===SUBS-1){const p=path(i);return{o,c:w.C[i],h:Math.max(w.H[i],p[0],p[1]),l:Math.min(w.L[i],p[0],p[1])}}const p=path(i).slice(0,sub()+1),c=p[p.length-1];return{o,c,h:Math.max(o,...p),l:Math.min(o,...p)}}
+function partial(i){const w=W();return{o:w.O[i],c:w.C[i],h:w.H[i],l:w.L[i]}}
 function upl(p){return p.pos?(price()-p.pos.px)*p.pos.dir*p.pos.u:0}
 function eq(p){return p.bal+upl(p)}
 function mg(p){return p.pos?p.pos.px*p.pos.u/p.pos.lv:0}
@@ -244,7 +243,7 @@ function connectHost(){if(hostConn&&hostConn.open)return;try{if(hostConn)hostCon
 function retryGuest(t,b){if(hostConn&&hostConn.open){hideWarn();return}gTry++;if(gTry>30){showWarn(t,b+"（つながらないので止めました）",true);return}
   showWarn(t+"（"+gTry+"回目）",b,true);clearTimeout(gTimer);gTimer=setTimeout(()=>{gTimer=null;connectHost()},4000)}
 function act(d){d.k=myKey;if(isHost)hostAct(d,null);else if(hostConn&&hostConn.open)hostConn.send(d);else showWarn("ホストにつながっていません","もう一度つないでください。",true)}
-function localErr(m){if(m==="full")showWarn("満員です","この部屋はすでに4人います。");else if(m==="margin")$("msg").textContent="証拠金が足りません（取引量を減らすかレバレッジを上げてください）";else if(m==="watch"){}}
+function localErr(m){if(m==="full")showWarn("満員です","この部屋はすでに6人います。");else if(m==="margin")$("msg").textContent="証拠金が足りません（取引量を減らすかレバレッジを上げてください）";else if(m==="watch"){}}
 
 function keepAlive(){if(!room||!peer)return;if(isHost){if(peer.destroyed)startHost(null);else if(peer.disconnected){try{peer.reconnect()}catch(x){}}}
   else if(!(hostConn&&hostConn.open)&&!gTimer)connectHost()}
@@ -265,14 +264,14 @@ function render(){
 function lobbyUI(){const ps=S.players,p=mine(),n=ps.length,ok=ps.filter(x=>x.ready).length;
   $("pair").textContent="通貨ペアは開始まで秘密";$("clock").textContent="参加受付中";$("lbTitle").textContent="参加受付中（"+n+"/"+MAXP+"人）";
   $("shareBox").hidden=false;$("roomLink").value=location.origin+location.pathname+"?room="+room;$("bShare").hidden=!navigator.share;
-  $("lbSub").textContent="名前を入れて「準備OK」を押してください。全員が準備OKになると自動でスタートします。1本3秒（1秒ごとに値段が動く）・300本・約15分。資産1,000万円に最初に届いた人がその場で勝ち。資産が1万円を切ると0円（破産）になり、5本待てば50万円で復活します。";
+  $("lbSub").textContent="名前を入れて「準備OK」を押してください。全員が準備OKになると自動でスタートします。1本2秒・300本・約10分。資産1,000万円に最初に届いた人がその場で勝ち。資産が1万円を切ると0円（破産）になり、5本待てば50万円で復活します。";
   const sl=$("slots");sl.textContent="";
   for(let i=0;i<MAXP;i++){const d=document.createElement("div");if(i>=n){d.className="slot empty";d.textContent="空き";sl.appendChild(d);continue}
     const x=ps[i];d.className="slot"+(x.ready?" ok":"");d.style.setProperty("--c",COL[i]);const b=document.createElement("b");b.textContent=nameOf(x)+(i===0?" ★ホスト":"");
     const m=document.createElement("span");m.className="num";m.textContent="資産 "+ya(x.bal);const r=document.createElement("span");r.className="r";r.textContent=x.ready?"✓ 準備OK":"準備中…";d.append(b,m,r);sl.appendChild(d)}
   $("bReady").hidden=!p;$("bLeave").hidden=!p||isHost;$("nickBox").hidden=!p;
   if(p){$("bReady").setAttribute("aria-pressed",!!p.ready);$("bReady").textContent=p.ready?"✓ 準備OK（押すと取り消し）":"準備OK"}
-  $("lbMsg").textContent=!p&&n>=MAXP?"満員です（4人）":ok===n&&n?"全員準備OK！まもなくスタート…":"準備OK "+ok+"/"+n+"人"}
+  $("lbMsg").textContent=!p&&n>=MAXP?"満員です（6人）":ok===n&&n?"全員準備OK！まもなくスタート…":"準備OK "+ok+"/"+n+"人"}
 function gameUI(){const w=W(),b=bar(),p=mine(),ended=S.phase==="ended";
   $("pair").textContent=NM[w.pair]+"・1時間足";
   const pre=S.phase==="playing"&&Date.now()<S.barT&&b===0;
