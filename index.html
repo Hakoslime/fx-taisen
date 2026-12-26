@@ -168,10 +168,11 @@ const d=x=>x.map(y=>y/100);return{pair:a[0],from:a[1],to:a[2],O:d(O),C:d(C),H:d(
 const W=()=>WS[S.w];
 const bar=()=>S?S.bar:0;
 function rnd(n){let x=(n|0)+0x6D2B79F5;x=Math.imul(x^x>>>15,x|1);x^=x+Math.imul(x^x>>>7,x|61);return((x^x>>>14)>>>0)/4294967296}
-function path(i){const w=W(),h=w.H[i],l=w.L[i],c=w.C[i],s=S.w*100003+i*7,r=k=>Math.round((l+(h-l)*rnd(s+k))*100)/100;return[r(1),r(2),c]}
+function gz(s){const u=Math.max(1e-9,rnd(s)),v=rnd(s+50);return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+const pcache={};function path(i){const key=S.w+":"+i;if(pcache[key])return pcache[key];const w=W(),o=w.O[i],h=w.H[i],l=w.L[i],c=w.C[i],s=S.w*100003+i*7,sg=(h-l)/1.45,v=sg*sg/3,r=x=>Math.round(x*100)/100;const x1=r(o+(c-o)/3+Math.sqrt(2*v/3)*gz(s+1)),x2=r(x1+(c-x1)/2+Math.sqrt(v/2)*gz(s+2));return pcache[key]=[x1,x2,c]}
 const sub=()=>S&&S.sub!=null?S.sub:SUBS-1;
 const price=b=>{if(b==null){return path(HIS+bar())[sub()]}return W().C[HIS+b]};
-function partial(i){const w=W(),o=w.O[i];if(i!==HIS+bar()||sub()===SUBS-1)return{o,c:w.C[i],h:w.H[i],l:w.L[i]};const p=path(i).slice(0,sub()+1),c=p[p.length-1];return{o,c,h:Math.max(o,...p),l:Math.min(o,...p)}}
+function partial(i){const w=W(),o=w.O[i];if(i<HIS)return{o,c:w.C[i],h:w.H[i],l:w.L[i]};if(i!==HIS+bar()||sub()===SUBS-1){const p=path(i);return{o,c:w.C[i],h:Math.max(w.H[i],p[0],p[1]),l:Math.min(w.L[i],p[0],p[1])}}const p=path(i).slice(0,sub()+1),c=p[p.length-1];return{o,c,h:Math.max(o,...p),l:Math.min(o,...p)}}
 function upl(p){return p.pos?(price()-p.pos.px)*p.pos.dir*p.pos.u:0}
 function eq(p){return p.bal+upl(p)}
 function mg(p){return p.pos?p.pos.px*p.pos.u/p.pos.lv:0}
