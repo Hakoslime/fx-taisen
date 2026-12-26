@@ -167,7 +167,8 @@ const d=x=>x.map(y=>y/100);return{pair:a[0],from:a[1],to:a[2],O:d(O),C:d(C),H:d(
 
 const W=()=>WS[S.w];
 const bar=()=>S?S.bar:0;
-function path(i){const w=W(),o=w.O[i],c=w.C[i];return c>=o?[w.L[i],w.H[i],c]:[w.H[i],w.L[i],c]}
+function rnd(n){let x=(n|0)+0x6D2B79F5;x=Math.imul(x^x>>>15,x|1);x^=x+Math.imul(x^x>>>7,x|61);return((x^x>>>14)>>>0)/4294967296}
+function path(i){const w=W(),h=w.H[i],l=w.L[i],c=w.C[i],s=S.w*100003+i*7,r=k=>Math.round((l+(h-l)*rnd(s+k))*100)/100;return[r(1),r(2),c]}
 const sub=()=>S&&S.sub!=null?S.sub:SUBS-1;
 const price=b=>{if(b==null){return path(HIS+bar())[sub()]}return W().C[HIS+b]};
 function partial(i){const w=W(),o=w.O[i];if(i!==HIS+bar()||sub()===SUBS-1)return{o,c:w.C[i],h:w.H[i],l:w.L[i]};const p=path(i).slice(0,sub()+1),c=p[p.length-1];return{o,c,h:Math.max(o,...p),l:Math.min(o,...p)}}
